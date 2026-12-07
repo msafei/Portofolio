@@ -37,7 +37,10 @@
         <input type="file" name="logo_file" accept="image/*" class="w-full border-2 border-black p-2 focus:ring-0 focus:outline-none focus:border-primary transition">
         @if($expertise->logo_path)
             <div class="mt-2 flex items-center gap-4">
-                <img src="{{ asset($expertise->logo_path) }}" class="h-12 border-2 border-black p-1">
+                <img src="{{ asset($expertise->logo_path) }}" class="h-12 border-2 border-black p-1" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                <div class="h-12 w-12 border-2 border-black p-1 bg-gray-200 flex items-center justify-center text-xs font-black text-black uppercase hidden">
+                    {{ substr($expertise->name, 0, 2) }}
+                </div>
                 <span class="text-xs font-bold text-gray-500">Current Logo</span>
             </div>
         @endif

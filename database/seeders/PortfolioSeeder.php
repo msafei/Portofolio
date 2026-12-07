@@ -5,8 +5,6 @@ namespace Database\Seeders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 use App\Models\Profile;
 use App\Models\Experience;
 use App\Models\Expertise;
@@ -20,25 +18,20 @@ class PortfolioSeeder extends Seeder
      */
     public function run(): void
     {
-        // Admin User
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@admin.com',
-            'password' => Hash::make('password'),
-        ]);
-
         // Profile
-        Profile::create([
-            'name' => 'MUHAMAD SAFEI',
-            'title' => 'SOFTWARE ENGINEER',
-            'subtitle' => 'KNOW MORE ABOUT ME',
-            'bio' => "I am a Full Stack Developer & UI/UX Designer who enjoys building beautiful, responsive, and user-centric digital experiences. I specialize in PHP Native, Laravel, and modern JavaScript frameworks.",
-            'start_year' => 2020,
-            'media_path' => 'assets/vidio/me.mp4',
-            'media_type' => 'video',
-            'media_title' => 'The Visionary',
-            'media_subtitle' => 'Self Portrait, 2026',
-        ]);
+        Profile::updateOrCreate(
+            ['name' => 'MUHAMAD SAFEI'],
+            [
+                'title' => 'SOFTWARE ENGINEER',
+                'subtitle' => 'KNOW MORE ABOUT ME',
+                'bio' => "I am a Full Stack Developer & UI/UX Designer who enjoys building beautiful, responsive, and user-centric digital experiences. I specialize in PHP Native, Laravel, and modern JavaScript frameworks.",
+                'start_year' => 2020,
+                'media_path' => 'assets/img/profile.jpg',
+                'media_type' => 'image',
+                'media_title' => 'The Visionary',
+                'media_subtitle' => 'Self Portrait, 2026',
+            ]
+        );
 
         // Experiences
         $experiences = [

@@ -35,9 +35,20 @@
                 </div>
             </section>
 
+            @php
+                $mainMedia = $profile->media_path ?? 'assets/img/profile.jpg';
+                if (!file_exists(public_path($mainMedia))) {
+                    $mainMedia = 'assets/img/profile.jpg';
+                }
+                $isMainVideo = \Illuminate\Support\Str::endsWith($mainMedia, ['.mp4', '.webm', '.ogg']);
+            @endphp
             <!-- MOBILE ONLY: Media shown between Profile & Expertise -->
             <figure class="lg:hidden group relative overflow-hidden border-2 border-black dark:border-white w-full aspect-[3/4]">
-                <img src="{{ asset($profile->media_path) }}" alt="{{ $profile->name }}" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" />
+                @if($isMainVideo)
+                    <video src="{{ asset($mainMedia) }}" autoplay loop muted playsinline class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700"></video>
+                @else
+                    <img src="{{ asset($mainMedia) }}" alt="{{ $profile->name }}" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" onerror="this.onerror=null; this.src='{{ asset('assets/img/profile.jpg') }}';" />
+                @endif
                 <div class="absolute bottom-0 left-0 bg-black text-white dark:bg-white dark:text-black p-3 m-3 border border-white/20 dark:border-black/20 backdrop-blur-md">
                     <h3 class="text-base font-black uppercase tracking-tighter">{{ $profile->media_title }}</h3>
                     <p class="text-xs font-medium opacity-80 uppercase tracking-widest mt-1">{{ $profile->media_subtitle }}</p>
@@ -50,7 +61,7 @@
                 <div id="expertise-scroll" class="lg:max-h-[300px] lg:overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <div id="expertise-list" class="flex flex-col gap-3 py-1">
                         @foreach($expertises as $idx => $expertise)
-                        <article onclick="openModal('{{ addslashes($expertise->name) }}', '{{ addslashes($expertise->category) }}', '', '{{ asset($expertise->logo_path) }}', '{{ addslashes($expertise->description) }}')" class="flex items-center gap-4 border-2 border-black dark:border-white p-3 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition group/item cursor-pointer h-[60px] shrink-0">
+                        <article onclick="openModal('{{ addslashes($expertise->name) }}', '{{ addslashes($expertise->category) }}', '', '{{ $expertise->logo_path ? asset($expertise->logo_path) : '' }}', '{{ addslashes($expertise->description) }}')" class="flex items-center gap-4 border-2 border-black dark:border-white p-3 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition group/item cursor-pointer h-[60px] shrink-0">
                             <div class="flex flex-col items-center justify-center border-r-2 border-black dark:border-white pr-4 group-hover/item:border-white dark:group-hover/item:border-black shrink-0 h-full">
                                 <span class="text-2xl font-black leading-none">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
@@ -59,7 +70,7 @@
                                 <p class="text-xs font-medium italic opacity-80 truncate">{{ $expertise->category }}</p>
                             </div>
                             @if($expertise->logo_path)
-                            <img src="{{ asset($expertise->logo_path) }}" alt="{{ $expertise->name }}" class="w-8 h-8 object-contain grayscale group-hover/item:grayscale-0 transition duration-300 shrink-0" />
+                            <img src="{{ asset($expertise->logo_path) }}" alt="{{ $expertise->name }}" class="w-8 h-8 object-contain grayscale group-hover/item:grayscale-0 transition duration-300 shrink-0" onerror="this.style.display='none';" />
                             @endif
                         </article>
                         @endforeach
@@ -71,7 +82,11 @@
         <!-- CENTER COLUMN: Media — hidden on mobile, shown on desktop (6/12) -->
         <div class="hidden lg:block lg:col-span-6 relative lg:border-x-0 border-black dark:border-white lg:py-0 h-full">
             <figure class="group absolute inset-0 overflow-hidden lg:border-y-0 lg:border-x-2 border-2 border-black dark:border-white w-full h-full">
-                <img src="{{ asset($profile->media_path) }}" alt="{{ $profile->name }}" class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe" />
+                @if($isMainVideo)
+                    <video src="{{ asset($mainMedia) }}" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe"></video>
+                @else
+                    <img src="{{ asset($mainMedia) }}" alt="{{ $profile->name }}" class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe" onerror="this.onerror=null; this.src='{{ asset('assets/img/profile.jpg') }}';" />
+                @endif
                 <div class="absolute bottom-0 left-0 bg-black text-white dark:bg-white dark:text-black p-3 m-4 border border-white/20 dark:border-black/20 backdrop-blur-md z-10">
                     <h3 class="text-lg font-black uppercase tracking-tighter">{{ $profile->media_title }}</h3>
                     <p class="text-xs font-medium opacity-80 uppercase tracking-widest mt-1">{{ $profile->media_subtitle }}</p>
@@ -94,16 +109,23 @@
                             $logoBorder = $isP ? 'border-white dark:border-black' : 'border-black dark:border-white';
                             $logoFilter = $isP ? '' : 'grayscale group-hover/item:grayscale-0';
                         @endphp
-                        <article style="--theme: {{ $experience->theme_color ?? '#ffa812' }};" onclick="openModal('{{ addslashes($experience->company) }}', '{{ addslashes($experience->year_range) }}', '{{ addslashes($experience->role) }}', '{{ asset($experience->logo_path) }}', '{{ addslashes($experience->description) }}')" class="flex items-center gap-4 border-2 {{ $bgClass }} {{ $borderClass }} p-3 transition-colors duration-300 group/item cursor-pointer hover:!border-[color:var(--theme)]">
-                            @if($experience->logo_path)
-                            <div class="border-r-2 {{ $logoBorder }} pr-4 shrink-0 flex items-center justify-center transition-colors duration-300 group-hover/item:!border-[color:var(--theme)]">
-                                <img src="{{ asset($experience->logo_path) }}" alt="{{ $experience->company }}" class="w-10 h-10 object-contain transition duration-300 {{ $logoFilter }}" />
+                        <article style="--theme: {{ $experience->theme_color ?? '#ffa812' }};" onclick="openModal('{{ addslashes($experience->company) }}', '{{ addslashes($experience->year_range) }}', '{{ addslashes($experience->role) }}', '{{ $experience->logo_path ? asset($experience->logo_path) : '' }}', '{{ addslashes($experience->description) }}')" class="flex items-center gap-4 border-2 {{ $bgClass }} {{ $borderClass }} p-3 transition-colors duration-300 group/item cursor-pointer hover:!border-[color:var(--theme)]">
+                            <div class="border-r-2 {{ $logoBorder }} pr-4 shrink-0 flex items-center justify-center transition-colors duration-300 group-hover/item:!border-[color:var(--theme)] w-12 h-10">
+                                @if($experience->logo_path)
+                                    <img src="{{ asset($experience->logo_path) }}" alt="{{ $experience->company }}" class="w-10 h-10 object-contain transition duration-300 {{ $logoFilter }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                    <div class="w-10 h-10 bg-gray-200 text-black border border-black items-center justify-center text-xs font-black uppercase hidden">
+                                        {{ substr($experience->company, 0, 2) }}
+                                    </div>
+                                @else
+                                    <div class="w-10 h-10 bg-gray-200 text-black border border-black flex items-center justify-center text-xs font-black uppercase">
+                                        {{ substr($experience->company, 0, 2) }}
+                                    </div>
+                                @endif
                             </div>
-                            @endif
                             <div class="flex-1 min-w-0">
                                 <p class="text-sm font-black uppercase tracking-widest mb-1 opacity-80">{{ $experience->year_only_range }}</p>
-                                <h3 class="text-base font-black uppercase leading-tight mb-1">{{ $experience->company }}</h3>
-                                <p class="text-xs font-medium italic opacity-80">{{ $experience->role }}</p>
+                                <h3 class="text-base font-black uppercase leading-tight mb-1 truncate" title="{{ $experience->company }}">{{ $experience->company }}</h3>
+                                <p class="text-xs font-medium italic opacity-80 truncate">{{ $experience->role }}</p>
                             </div>
                         </article>
                         @endforeach
@@ -175,17 +197,6 @@
             @endforeach
         </div>
     </section>
-    
-    <!-- Contact CTA -->
-    <footer class="mt-16 mb-6 border-2 border-black dark:border-white p-6 md:p-12 text-center bg-black text-white dark:bg-white dark:text-black">
-        <h2 class="text-3xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-none mb-3">Let's Build</h2>
-        <h2 class="text-3xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-none text-transparent" style="-webkit-text-stroke: 1px currentColor;">Something</h2>
-        <div class="mt-8 flex justify-center gap-3 flex-wrap">
-            @foreach($socialLinks as $link)
-            <a href="{{ $link->url }}" class="border border-white dark:border-black px-6 py-3 text-sm font-black uppercase tracking-widest hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white transition duration-300">{{ $link->platform }}</a>
-            @endforeach
-        </div>
-    </footer>
 
 </div>
 
@@ -200,7 +211,7 @@
             </button>
         </div>
         <div class="flex items-center gap-6 mb-6">
-            <img id="modal-img" src="" alt="Logo" class="w-20 h-20 object-contain p-2 border-2 border-black dark:border-white bg-white" />
+            <img id="modal-img" src="" alt="Logo" onerror="this.style.display='none'" class="w-20 h-20 object-contain p-2 border-2 border-black dark:border-white bg-white" />
             <div class="flex-1">
                 <p id="modal-subtitle" class="text-sm font-black uppercase tracking-widest opacity-80 mb-1">Subtitle</p>
                 <p id="modal-desc" class="text-sm font-medium italic">Description</p>
@@ -223,7 +234,16 @@
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-subtitle').textContent = subtitle;
         document.getElementById('modal-desc').textContent = desc;
-        document.getElementById('modal-img').src = img;
+
+        const modalImg = document.getElementById('modal-img');
+        if (img) {
+            modalImg.src = img;
+            modalImg.style.display = '';
+        } else {
+            modalImg.removeAttribute('src');
+            modalImg.style.display = 'none';
+        }
+
         document.getElementById('modal-content').innerHTML = content; // use innerHTML if content has HTML
         
         const modal = document.getElementById('info-modal');

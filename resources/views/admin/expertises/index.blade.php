@@ -25,9 +25,14 @@
             <tr class="hover:bg-gray-50 transition">
                 <td class="p-4 font-bold flex items-center gap-3">
                     @if($expertise->logo_path)
-                        <img src="{{ asset($expertise->logo_path) }}" class="w-8 h-8 object-contain">
+                        <img src="{{ asset($expertise->logo_path) }}" class="w-8 h-8 object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="w-8 h-8 bg-gray-200 border border-black flex items-center justify-center text-xs font-black text-black uppercase hidden">
+                            {{ substr($expertise->name, 0, 2) }}
+                        </div>
                     @else
-                        <div class="w-8 h-8 bg-gray-200"></div>
+                        <div class="w-8 h-8 bg-gray-200 border border-black flex items-center justify-center text-xs font-black text-black uppercase">
+                            {{ substr($expertise->name, 0, 2) }}
+                        </div>
                     @endif
                     {{ $expertise->name }}
                 </td>
