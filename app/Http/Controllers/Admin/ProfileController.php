@@ -38,7 +38,7 @@ class ProfileController extends Controller
             if ($profile->media_path && !str_starts_with($profile->media_path, 'assets/')) {
                 Storage::disk('public')->delete(str_replace('storage/', '', $profile->media_path));
             }
-            $path = $request->file('media_file')->store('profile', 'public');
+            $path = $this->storeAsWebp($request->file('media_file'), 'profile');
             $validated['media_path'] = 'storage/' . $path;
         }
 
@@ -57,5 +57,49 @@ class ProfileController extends Controller
         $profile->update($validated);
 
         return redirect()->route('admin.profile.index')->with('success', 'Profile updated successfully.');
+    }
+
+    /**
+     * Compress an uploaded image to WebP (smaller size), resizing to a max width.
+     * Falls back to storing the original file when GD or WebP support is unavailable.
+     */
+    private function storeAsWebp($file, string $dir): string
+    {
+        if (!function_exists('imagecreatefromstring')) {
+            return $file->store($dir, 'public');
+        }
+
+        $img = @imagecreatefromstring($file->get());
+        if ($img === false) {
+            return $file->store($dir, 'public');
+        }
+
+        // Downscale large images to cap the largest dimension.
+        $maxW = 1920;
+        $w = imagesx($img);
+        $h = imagesy($img);
+        if ($w > $maxW) {
+            $nh = (int) round($h * $maxW / $w);
+            $dst = imagecreatetruecolor($maxW, $nh);
+            $bg = imagecolorallocate($dst, 255, 255, 255);
+            imagefill($dst, 0, 0, $bg);
+            imagecopyresampled($dst, $img, 0, 0, 0, 0, $maxW, $nh, $w, $h);
+            imagedestroy($img);
+            $img = $dst;
+        }
+
+        $rel = $dir . '/' . uniqid('media_', true) . '.webp';
+        $abs = storage_path('app/public/' . $rel);
+        if (!is_dir(dirname($abs))) {
+            mkdir(dirname($abs), 0777, true);
+        }
+
+        if (function_exists('imagewebp') && @imagewebp($img, $abs, 80)) {
+            imagedestroy($img);
+            return $rel;
+        }
+
+        imagedestroy($img);
+        return $file->store($dir, 'public');
     }
 }

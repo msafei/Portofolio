@@ -89,4 +89,50 @@
         </button>
     </div>
 </form>
+
+@push('scripts')
+<script>
+(function () {
+    var input = document.getElementById('media_file');
+    if (!input) return;
+
+    input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (!file || file.type.indexOf('image/') !== 0) return;
+
+        compress(file, function (compressed) {
+            if (!compressed) return; // keep original if compression failed
+            try {
+                var dt = new DataTransfer();
+                var name = file.name.replace(/\.[^.]+$/, '') + '.webp';
+                dt.items.add(new File([compressed], name, { type: 'image/webp' }));
+                input.files = dt.files;
+            } catch (e) { /* keep original */ }
+        });
+    });
+
+    function compress(file, done) {
+        var reader = new FileReader();
+        reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+                var max = 1600;
+                var w = img.naturalWidth, h = img.naturalHeight;
+                if (w > max) { h = Math.round(h * max / w); w = max; }
+                var canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                canvas.toBlob(function (blob) { done(blob); }, 'image/webp', 0.8);
+            };
+            img.onerror = function () { done(null); };
+            img.src = reader.result;
+        };
+        reader.onerror = function () { done(null); };
+        reader.readAsDataURL(file);
+    }
+})();
+</script>
+@endpush
+
 @endsection
