@@ -26,6 +26,15 @@ class ProjectForm
                     ->directory('projects')
                     ->visibility('public')
                     ->saveUploadedFileUsing(fn ($file) => \App\Support\WebpUpload::store($file, 'projects')),
+                FileUpload::make('gallery')
+                    ->label('Galeri')
+                    ->multiple()
+                    ->image()
+                    ->disk('public')
+                    ->directory('projects/gallery')
+                    ->visibility('public')
+                    ->saveUploadedFileUsing(fn ($file) => \App\Support\WebpUpload::store($file, 'projects/gallery'))
+                    ->columnSpanFull(),
                 Textarea::make('short_description')
                     ->columnSpanFull(),
                 Textarea::make('full_description')

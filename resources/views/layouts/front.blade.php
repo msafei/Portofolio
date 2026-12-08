@@ -69,7 +69,7 @@
     <style>
         html { scroll-behavior: smooth; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-        #home, #services, #portfolio, #testimonials, #contact { scroll-margin-top: 84px; }
+        #home, #education, #services, #portfolio, #testimonials, #contact { scroll-margin-top: 84px; }
     </style>
 </head>
 

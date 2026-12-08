@@ -15,8 +15,8 @@ class SitemapController extends Controller
             route('certificates.index'),
         ];
 
-        foreach (Project::query()->pluck('id') as $id) {
-            $urls[] = route('portfolio.show', $id);
+        foreach (Project::query()->pluck('public_id') as $publicId) {
+            $urls[] = route('portfolio.show', $publicId);
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";

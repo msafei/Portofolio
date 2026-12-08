@@ -9,8 +9,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/about', [\App\Http\Controllers\AboutController::class, 'index'])->name('about');
 Route::get('/portofolio', [PortfolioController::class, 'index'])->name('portfolio.index');
-Route::get('/portofolio_detail/{id}', [PortfolioController::class, 'show'])->name('portfolio.show');
+Route::get('/portofolio_detail/{key}', [PortfolioController::class, 'show'])->name('portfolio.show');
 Route::get('/certificates', [\App\Http\Controllers\CertificateController::class, 'index'])->name('certificates.index');
+
+Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->name('contact.store')->middleware('throttle:5,1');
 
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
 

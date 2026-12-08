@@ -7,3 +7,23 @@
         font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
     }
 }
+
+.pf-chip {
+    border: 2px solid currentColor;
+    padding: .45rem 1rem;
+    font-size: .7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    transition: background-color .2s, color .2s;
+}
+.pf-chip:hover,
+.pf-chip.active {
+    background: #000;
+    color: #fff;
+}
+.dark .pf-chip:hover,
+.dark .pf-chip.active {
+    background: #fff;
+    color: #000;
+}

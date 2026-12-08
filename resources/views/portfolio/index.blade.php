@@ -34,10 +34,10 @@
         <div class="project-card group relative overflow-hidden border-2 border-black dark:border-white h-full flex flex-col"
              data-title="{{ strtolower($project->title) }}"
              data-category="{{ strtolower($project->category) }}"
-             data-tags="{{ strtolower($project->tags) }}">
+             data-tags="{{ strtolower($project->tags . ' ' . $project->tech_stack) }}">
             <div class="relative aspect-[4/3] overflow-hidden border-b-2 border-black dark:border-white">
                 <img src="{{ image_url($project->image_path) }}" alt="{{ $project->title }}" class="h-full w-full object-cover grayscale group-hover:grayscale-0 transition duration-700" />
-                <a href="{{ route('portfolio.show', $project->id) }}" class="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-content-center bg-black text-white dark:bg-white dark:text-black transition lg:invisible lg:-translate-y-[40%] lg:opacity-0 lg:group-hover:visible lg:group-hover:-translate-y-1/2 lg:group-hover:opacity-100 rounded-full hover:scale-110">
+                <a href="{{ route('portfolio.show', $project->public_id) }}" class="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-content-center bg-black text-white dark:bg-white dark:text-black transition lg:invisible lg:-translate-y-[40%] lg:opacity-0 lg:group-hover:visible lg:group-hover:-translate-y-1/2 lg:group-hover:opacity-100 rounded-full hover:scale-110">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-8 w-8">
                         <path d="M5 15L15 5M15 5H6M15 5V14" />
                     </svg>
@@ -48,11 +48,18 @@
                     <span class="bg-black text-white dark:bg-white dark:text-black group-hover:bg-white group-hover:text-black dark:group-hover:bg-black dark:group-hover:text-white text-[10px] font-black uppercase px-3 py-1 tracking-widest transition">{{ $project->category }}</span>
                 </div>
                 <h3 class="text-2xl font-black uppercase tracking-tighter mb-2">
-                    <a href="{{ route('portfolio.show', $project->id) }}" class="hover:underline underline-offset-4">
+                    <a href="{{ route('portfolio.show', $project->public_id) }}" class="hover:underline underline-offset-4">
                         {{ $project->title }}
                     </a>
                 </h3>
                 <p class="text-sm font-medium opacity-80 leading-relaxed">{{ $project->short_description }}</p>
+                @if($project->tech_stack)
+                <div class="mt-4 flex flex-wrap gap-1">
+                    @foreach(explode(',', $project->tech_stack) as $tech)
+                    <span class="border border-black dark:border-white text-[9px] font-black uppercase px-2 py-0.5 tracking-widest">{{ trim($tech) }}</span>
+                    @endforeach
+                </div>
+                @endif
             </div>
         </div>
         @endforeach

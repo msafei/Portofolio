@@ -13,6 +13,7 @@ use App\Models\Service;
 use App\Models\Testimonial;
 
 use App\Models\Certificate;
+use App\Models\Education;
 
 class HomeController extends Controller
 {
@@ -29,6 +30,7 @@ class HomeController extends Controller
         $socialLinks = SocialLink::orderBy('sort_order')->get();
         $services = Service::orderBy('sort_order')->orderBy('id')->get();
         $testimonials = Testimonial::orderBy('sort_order')->orderBy('id')->get();
+        $educations = Education::orderBy('sort_order')->orderBy('id')->get();
 
         $stats = [
             'years' => max(0, (int) date('Y') - (int) ($profile->start_year ?? (int) date('Y'))),
@@ -37,6 +39,6 @@ class HomeController extends Controller
             'expertises' => Expertise::count(),
         ];
 
-        return view('home', compact('profile', 'experiences', 'expertises', 'latestWorks', 'certificates', 'socialLinks', 'services', 'testimonials', 'stats'));
+        return view('home', compact('profile', 'experiences', 'expertises', 'latestWorks', 'certificates', 'socialLinks', 'services', 'testimonials', 'educations', 'stats'));
     }
 }

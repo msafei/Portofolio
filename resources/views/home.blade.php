@@ -193,6 +193,26 @@
         </div>
     </section>
 
+    {{-- Education --}}
+    @if($educations->count())
+    <section id="education" class="mt-10">
+        <div class="flex flex-col md:flex-row justify-between md:items-end border-b-2 border-black dark:border-white pb-3 mb-6 gap-4">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none">Education</h2>
+        </div>
+        <div class="flex flex-col">
+            @foreach($educations as $education)
+            <article class="flex items-start gap-5 py-5 border-b border-black/15 dark:border-white/15 last:border-b-0">
+                <div class="shrink-0 w-24 text-xs font-black uppercase tracking-widest opacity-60 pt-1">{{ $education->year_range }}</div>
+                <div class="min-w-0">
+                    <h3 class="font-black uppercase tracking-tight">{{ $education->institution }}</h3>
+                    <p class="text-sm font-medium opacity-70">{{ $education->degree }}{{ $education->field_of_study ? ' · ' . $education->field_of_study : '' }}</p>
+                </div>
+            </article>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
     {{-- Services / What I Do --}}
     @if($services->count())
     <section id="services" class="mt-10">
@@ -202,7 +222,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($services as $service)
             <article class="group border-2 border-black dark:border-white p-6 relative hover:-translate-y-2 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)] transition bg-transparent">
-                @if($service->svg_icon)
+                @if($service->icon_path)
+                <div class="mb-4 h-10 w-10 text-[#FEA201]"><img src="{{ image_url($service->icon_path) }}" alt="{{ $service->title }}" class="w-full h-full object-contain"></div>
+                @elseif($service->svg_icon)
                 <div class="mb-4 h-10 w-10 [&>svg]:w-full [&>svg]:h-full text-[#FEA201]">{!! $service->svg_icon !!}</div>
                 @endif
                 <h3 class="text-xl font-black uppercase tracking-tighter mb-3">{{ $service->title }}</h3>
@@ -223,7 +245,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10">
             @foreach($latestWorks as $work)
             <article class="group flex flex-col gap-4">
-                <a href="{{ route('portfolio.show', $work->id) }}" class="block overflow-hidden border-2 border-black dark:border-white aspect-[16/10] relative">
+                <a href="{{ route('portfolio.show', $work->public_id) }}" class="block overflow-hidden border-2 border-black dark:border-white aspect-[16/10] relative">
                     @php [$pw, $ph] = image_dims($work->image_path); @endphp
                     <img src="{{ image_url($work->image_path) }}" alt="{{ $work->title }}" @if($pw) width="{{ $pw }}" height="{{ $ph }}" @endif loading="lazy" decoding="async" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" />
                 </a>
@@ -234,7 +256,7 @@
                         <span class="border border-black dark:border-white text-[10px] font-black uppercase px-2 py-1 tracking-widest">{{ trim($tag) }}</span>
                         @endforeach
                     </div>
-                    <h3 class="text-2xl lg:text-3xl font-black uppercase leading-tight hover:underline underline-offset-4 decoration-2"><a href="{{ route('portfolio.show', $work->id) }}">{{ $work->title }}</a></h3>
+                    <h3 class="text-2xl lg:text-3xl font-black uppercase leading-tight hover:underline underline-offset-4 decoration-2"><a href="{{ route('portfolio.show', $work->public_id) }}">{{ $work->title }}</a></h3>
                 </div>
             </article>
             @endforeach

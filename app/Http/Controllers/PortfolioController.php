@@ -16,10 +16,23 @@ class PortfolioController extends Controller
         return view('portfolio.index', compact('projects', 'socialLinks'));
     }
 
-    public function show($id)
+    public function show(string $key)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::query()->where('public_id', $key)->first();
+
+        if (! $project && ctype_digit($key)) {
+            $legacy = Project::query()->find((int) $key);
+
+            if ($legacy) {
+                return redirect()->route('portfolio.show', $legacy->public_id, 301);
+            }
+        }
+
+        abort_if(! $project, 404);
+
         $socialLinks = SocialLink::orderBy('sort_order')->get();
-        return view('portfolio.show', compact('project', 'socialLinks'));
+        $related = Project::query()->where('id', '!=', $project->id)->orderBy('sort_order')->take(3)->get();
+
+        return view('portfolio.show', compact('project', 'socialLinks', 'related'));
     }
 }

@@ -228,12 +228,8 @@
             for (var r1 = 0; r1 < gh; r1++) {
                 for (var c1 = 0; c1 < gw; c1++) {
                     if (!occ[r1 * gw + c1]) continue;
-                    var isEdge = 0;
-                    if (c1 === 0 || r1 === 0 || c1 === gw - 1 || r1 === gh - 1) isEdge = 1;
-                    else if (!occ[r1 * gw + (c1 - 1)] || !occ[r1 * gw + (c1 + 1)] || !occ[(r1 - 1) * gw + c1] || !occ[(r1 + 1) * gw + c1]) isEdge = 1;
-                    var s0, s1;
-                    if (isEdge) { s0 = 0; s1 = 0.12 + Math.random() * 0.08; }
-                    else { s0 = 0.25 + Math.random() * 0.1; s1 = 0.7 + Math.random() * 0.2; }
+                    var s0 = 0;
+                    var s1 = 0.35 + Math.random() * 0.25;
                     particles.push({ x: c1 * step, y: r1 * step, s: step, fx: Math.random() * W, fy: Math.random() * H, s0: s0, s1: s1 });
                 }
             }

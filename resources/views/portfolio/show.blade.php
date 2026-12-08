@@ -1,5 +1,7 @@
 @extends('layouts.front')
 
+@section('title', $project->title . ' — Project')
+
 @section('body_class', 'relative h-screen overflow-y-auto overflow-x-hidden bg-[#F8F8F5] text-black dark:bg-[#0A0A0A] dark:text-white transition-colors duration-300 font-[\'Bricolage_Grotesque\'] antialiased')
 
 @section('content')
@@ -24,6 +26,13 @@
                     @endforeach
                 @endif
             </div>
+            @if($project->tech_stack)
+            <div class="flex gap-2 flex-wrap mt-4">
+                @foreach(explode(',', $project->tech_stack) as $tech)
+                <span class="border-2 border-black dark:border-white text-xs font-black uppercase px-3 py-1 tracking-widest">{{ trim($tech) }}</span>
+                @endforeach
+            </div>
+            @endif
 
             @if($project->url || $project->github_url)
             <div class="flex gap-3 flex-wrap mt-8">
@@ -56,6 +65,16 @@
         </a>
     </div>
 
+    @if($project->gallery)
+    <div class="max-w-4xl mx-auto mb-16 grid grid-cols-2 md:grid-cols-3 gap-4">
+        @foreach($project->gallery as $image)
+        <a href="{{ image_url($image) }}" class="project-gallery-link block border-2 border-black dark:border-white overflow-hidden" data-gallery="project" title="{{ $project->title }}">
+            <img src="{{ image_url($image) }}" alt="{{ $project->title }}" loading="lazy" class="w-full h-40 md:h-48 object-cover grayscale hover:grayscale-0 transition duration-700">
+        </a>
+        @endforeach
+    </div>
+    @endif
+
     <!-- Main Content -->
     <div class="max-w-4xl mx-auto border-t-4 border-black dark:border-white pt-12 mb-20">
         <article class="prose max-w-none dark:prose-invert prose-lg md:prose-xl prose-headings:font-black prose-headings:uppercase prose-headings:tracking-tighter prose-p:font-medium prose-p:leading-relaxed prose-a:text-primary hover:prose-a:text-black dark:hover:prose-a:text-white prose-img:border-4 prose-img:border-black dark:prose-img:border-white prose-blockquote:border-black dark:prose-blockquote:border-white prose-blockquote:font-black prose-blockquote:text-2xl prose-blockquote:uppercase">
@@ -69,6 +88,25 @@
 
         </article>
     </div>
+
+    @if($related->count())
+    <div class="max-w-[1200px] mx-auto mt-16 border-t-4 border-black dark:border-white pt-10">
+        <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tighter mb-8">More Projects</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach($related as $item)
+            <a href="{{ route('portfolio.show', $item->public_id) }}" class="group block border-2 border-black dark:border-white">
+                <div class="aspect-[16/10] overflow-hidden border-b-2 border-black dark:border-white">
+                    <img src="{{ image_url($item->image_path) }}" alt="{{ $item->title }}" loading="lazy" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                </div>
+                <div class="p-4">
+                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60">{{ $item->category }}</span>
+                    <h3 class="text-lg font-black uppercase tracking-tight mt-1">{{ $item->title }}</h3>
+                </div>
+            </a>
+            @endforeach
+        </div>
+    </div>
+    @endif
 
 </div>
 @endsection
