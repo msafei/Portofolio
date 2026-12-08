@@ -30,7 +30,7 @@ class ExpertiseController extends Controller
         ]);
 
         if ($request->hasFile('logo_file')) {
-            $path = $request->file('logo_file')->store('expertises', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('logo_file'), 'expertises');
             $validated['logo_path'] = 'storage/' . $path;
         }
 
@@ -59,7 +59,7 @@ class ExpertiseController extends Controller
             if ($expertise->logo_path && !str_starts_with($expertise->logo_path, 'assets/')) {
                 Storage::disk('public')->delete(str_replace('storage/', '', $expertise->logo_path));
             }
-            $path = $request->file('logo_file')->store('expertises', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('logo_file'), 'expertises');
             $validated['logo_path'] = 'storage/' . $path;
         }
 

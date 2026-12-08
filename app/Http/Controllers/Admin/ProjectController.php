@@ -28,13 +28,16 @@ class ProjectController extends Controller
             'tags' => 'nullable|string|max:255',
             'short_description' => 'required|string',
             'full_description' => 'nullable|string',
+            'url' => 'nullable|url|max:255',
+            'github_url' => 'nullable|url|max:255',
             'image_file' => 'required|image|mimes:jpeg,png,jpg,svg,webp|max:5120', // 5MB max
         ]);
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('projects', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('image_file'), 'projects');
             $validated['image_path'] = 'storage/' . $path;
         }
+        unset($validated['image_file']);
 
         Project::create($validated);
 
@@ -54,6 +57,8 @@ class ProjectController extends Controller
             'tags' => 'nullable|string|max:255',
             'short_description' => 'required|string',
             'full_description' => 'nullable|string',
+            'url' => 'nullable|url|max:255',
+            'github_url' => 'nullable|url|max:255',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,svg,webp|max:5120',
         ]);
 
@@ -61,9 +66,10 @@ class ProjectController extends Controller
             if ($project->image_path && !str_starts_with($project->image_path, 'assets/')) {
                 Storage::disk('public')->delete(str_replace('storage/', '', $project->image_path));
             }
-            $path = $request->file('image_file')->store('projects', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('image_file'), 'projects');
             $validated['image_path'] = 'storage/' . $path;
         }
+        unset($validated['image_file']);
 
         $project->update($validated);
 

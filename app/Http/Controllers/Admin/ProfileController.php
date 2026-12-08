@@ -75,7 +75,7 @@ class ProfileController extends Controller
         }
 
         // Downscale large images to cap the largest dimension.
-        $maxW = 1920;
+        $maxW = 1200;
         $w = imagesx($img);
         $h = imagesy($img);
         if ($w > $maxW) {

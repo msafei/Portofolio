@@ -18,6 +18,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PortfolioSeeder::class,
             CertificateSeeder::class,
+            EducationSeeder::class,
+            TestimonialSeeder::class,
+            ServiceSeeder::class,
         ]);
     }
 }

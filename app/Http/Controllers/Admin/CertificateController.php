@@ -33,7 +33,7 @@ class CertificateController extends Controller
         ]);
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('certificates', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('image_file'), 'certificates');
             $validated['image_path'] = 'storage/' . $path;
         }
 
@@ -65,7 +65,7 @@ class CertificateController extends Controller
             if ($certificate->image_path && !str_starts_with($certificate->image_path, 'assets/')) {
                 Storage::disk('public')->delete(str_replace('storage/', '', $certificate->image_path));
             }
-            $path = $request->file('image_file')->store('certificates', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('image_file'), 'certificates');
             $validated['image_path'] = 'storage/' . $path;
         }
 

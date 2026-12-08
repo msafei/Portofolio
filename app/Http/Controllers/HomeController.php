@@ -9,6 +9,8 @@ use App\Models\Experience;
 use App\Models\Expertise;
 use App\Models\Project;
 use App\Models\SocialLink;
+use App\Models\Service;
+use App\Models\Testimonial;
 
 use App\Models\Certificate;
 
@@ -25,7 +27,16 @@ class HomeController extends Controller
         $latestWorks = Project::orderBy('sort_order')->take(2)->get();
         $certificates = Certificate::orderBy('id', 'asc')->get();
         $socialLinks = SocialLink::orderBy('sort_order')->get();
+        $services = Service::orderBy('sort_order')->orderBy('id')->get();
+        $testimonials = Testimonial::orderBy('sort_order')->orderBy('id')->get();
 
-        return view('home', compact('profile', 'experiences', 'expertises', 'latestWorks', 'certificates', 'socialLinks'));
+        $stats = [
+            'years' => max(0, (int) date('Y') - (int) ($profile->start_year ?? (int) date('Y'))),
+            'projects' => Project::count(),
+            'certificates' => Certificate::count(),
+            'expertises' => Expertise::count(),
+        ];
+
+        return view('home', compact('profile', 'experiences', 'expertises', 'latestWorks', 'certificates', 'socialLinks', 'services', 'testimonials', 'stats'));
     }
 }

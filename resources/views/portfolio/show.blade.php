@@ -24,6 +24,21 @@
                     @endforeach
                 @endif
             </div>
+
+            @if($project->url || $project->github_url)
+            <div class="flex gap-3 flex-wrap mt-8">
+                @if($project->url)
+                <a href="{{ $project->url }}" target="_blank" rel="noopener noreferrer" class="bg-[#FEA201] text-black border-2 border-black px-6 py-3 font-black uppercase tracking-widest text-sm hover:invert transition">
+                    Live Demo &#8599;
+                </a>
+                @endif
+                @if($project->github_url)
+                <a href="{{ $project->github_url }}" target="_blank" rel="noopener noreferrer" class="border-2 border-black dark:border-white px-6 py-3 font-black uppercase tracking-widest text-sm hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition">
+                    Repository &#8599;
+                </a>
+                @endif
+            </div>
+            @endif
         </div>
 
         <div class="text-left lg:text-right mt-6 lg:mt-0">
@@ -35,8 +50,10 @@
     </div>
 
     <!-- Main Project Image -->
-    <div class="mb-16 max-w-4xl mx-auto border-4 border-black dark:border-white shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] dark:shadow-[12px_12px_0px_0px_rgba(255,255,255,0.1)] overflow-hidden">
-        <img src="{{ asset($project->image_path) }}" alt="{{ $project->title }}" class="w-full h-auto object-cover grayscale hover:grayscale-0 transition duration-1000 block" />
+    <div class="mb-16 max-w-4xl mx-auto border-4 border-black dark:border-white shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] dark:shadow-[12px_12px_0px_0px_rgba(255,255,255,0.1)] overflow-hidden" data-reveal>
+        <a href="{{ image_url($project->image_path) }}" class="project-gallery-link block" data-gallery="project" title="{{ $project->title }}">
+            <img src="{{ image_url($project->image_path) }}" alt="{{ $project->title }}" class="w-full h-auto object-cover grayscale hover:grayscale-0 transition duration-1000 block" />
+        </a>
     </div>
 
     <!-- Main Content -->

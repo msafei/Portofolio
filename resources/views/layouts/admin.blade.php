@@ -14,22 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700&display=swap" rel="stylesheet" />
 
-    <!-- Tailwind CDN for fast prototyping of admin -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#ea580c',
-                        dark: '#111827',
-                        light: '#f3f4f6',
-                    },
-                }
-            }
-        }
-    </script>
+    @vite('resources/css/app.css')
 </head>
 <body class="bg-gray-100 text-gray-900 font-['Bricolage_Grotesque'] antialiased flex h-screen overflow-hidden">
 
@@ -49,6 +34,9 @@
                 <a href="{{ route('admin.expertises.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.expertises.*') ? 'bg-black text-white' : 'text-gray-600' }}">Expertise</a>
                 <a href="{{ route('admin.projects.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.projects.*') ? 'bg-black text-white' : 'text-gray-600' }}">Projects</a>
                 <a href="{{ route('admin.certificates.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.certificates.*') ? 'bg-black text-white' : 'text-gray-600' }}">Certificates</a>
+                <a href="{{ route('admin.educations.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.educations.*') ? 'bg-black text-white' : 'text-gray-600' }}">Education</a>
+                <a href="{{ route('admin.testimonials.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.testimonials.*') ? 'bg-black text-white' : 'text-gray-600' }}">Testimonials</a>
+                <a href="{{ route('admin.services.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.services.*') ? 'bg-black text-white' : 'text-gray-600' }}">Services</a>
                 <a href="{{ route('admin.settings.index') }}" class="block px-4 py-2 text-sm font-bold uppercase tracking-wider rounded-lg hover:bg-black hover:text-white transition {{ request()->routeIs('admin.settings.*') ? 'bg-black text-white' : 'text-gray-600' }}">Settings</a>
             </nav>
         </div>

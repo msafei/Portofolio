@@ -1,11 +1,11 @@
 @extends('layouts.front')
 
 @section('content')
-<div class="mx-auto max-w-[1200px] px-4 lg:px-6 pb-6">
+<div id="home" class="mx-auto max-w-[1200px] px-4 lg:px-6 pb-6">
 
     <!-- Magazine Header -->
     <header class="mt-4 mb-4 border-b-2 border-black dark:border-white pb-3 md:pb-4 text-center">
-        <h1 class="text-4xl md:text-5xl lg:text-7xl font-black uppercase tracking-tighter leading-none text-black dark:text-white">
+        <h1 class="gsap-hero text-4xl md:text-5xl lg:text-7xl font-black uppercase tracking-tighter leading-none text-black dark:text-white">
             {{ $profile->name }}
         </h1>
         <div class="mt-3 md:mt-4 flex flex-row justify-between items-center text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest border-t-2 border-black dark:border-white pt-2">
@@ -16,12 +16,12 @@
     </header>
 
     <!-- Main Magazine Grid -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 lg:divide-x-2 divide-black dark:divide-white border-b-2 border-black dark:border-white pb-6 lg:pb-0">
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 lg:divide-x-2 divide-black dark:divide-white border-b-2 border-black dark:border-white pb-6 lg:pb-0 lg:h-[790px]">
 
         <!-- LEFT COLUMN: Profile + Expertise (3/12 on desktop) -->
-        <div class="lg:col-span-3 lg:pr-6 flex flex-col gap-6 lg:py-6">
+        <div class="lg:col-span-3 lg:pr-6 flex flex-col gap-6 lg:py-6 lg:min-h-0 lg:overflow-hidden">
             <!-- Profile -->
-            <section>
+            <section class="lg:shrink-0">
                 <h2 class="text-2xl font-black uppercase border-b-2 border-black dark:border-white pb-1 mb-3">Profile</h2>
                 <p class="text-sm leading-relaxed font-medium">
                     {!! nl2br(e($profile->bio)) !!}
@@ -36,32 +36,34 @@
             </section>
 
             @php
-                $mainMedia = $profile->media_path ?? 'assets/img/profile.jpg';
+                $mainMedia = $profile->media_path ?? 'assets/img/profile.webp';
                 if (!file_exists(public_path($mainMedia))) {
-                    $mainMedia = 'assets/img/profile.jpg';
+                    $mainMedia = 'assets/img/profile.webp';
                 }
                 $isMainVideo = \Illuminate\Support\Str::endsWith($mainMedia, ['.mp4', '.webm', '.ogg']);
+                    [$heroW, $heroH] = image_dims($mainMedia);
+                    $heroSrcset = image_srcset($mainMedia, [640, 900, 1200]);
             @endphp
             <!-- MOBILE ONLY: Media shown between Profile & Expertise -->
             <figure class="lg:hidden group relative overflow-hidden border-2 border-black dark:border-white w-full aspect-[3/4]">
                 @if($isMainVideo)
-                    <video src="{{ asset($mainMedia) }}" autoplay loop muted playsinline class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700"></video>
+                    <video src="{{ image_url($mainMedia) }}" autoplay loop muted playsinline class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700"></video>
                 @else
-                    <img src="{{ asset($mainMedia) }}" alt="{{ $profile->name }}" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" onerror="this.onerror=null; this.src='{{ asset('assets/img/profile.jpg') }}';" />
+                    <img src="{{ image_url($mainMedia) }}" alt="{{ $profile->name }}" @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="(min-width:1024px) 50vw, 100vw" @endif @if($heroW) width="{{ $heroW }}" height="{{ $heroH }}" @endif loading="eager" decoding="async" fetchpriority="high" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" onerror="this.onerror=null; this.src='{{ asset('assets/img/profile.webp') }}';" />
                 @endif
                 <div class="absolute bottom-0 left-0 bg-black text-white dark:bg-white dark:text-black p-3 m-3 border border-white/20 dark:border-black/20 backdrop-blur-md">
-                    <h3 class="text-base font-black uppercase tracking-tighter">{{ $profile->media_title }}</h3>
-                    <p class="text-xs font-medium opacity-80 uppercase tracking-widest mt-1">{{ $profile->media_subtitle }}</p>
+                    <h3 class="text-base font-black uppercase tracking-tighter">{{ $profile->name }}</h3>
+                    <p class="text-xs font-medium opacity-80 uppercase tracking-widest mt-1">{{ $profile->title }} · Since {{ $profile->start_year }}</p>
                 </div>
             </figure>
 
             <!-- Expertise -->
-            <section>
+            <section class="lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
                 <h2 class="text-2xl font-black uppercase border-b-2 border-black dark:border-white pb-1 mb-3">Expertise</h2>
-                <div id="expertise-scroll" class="lg:max-h-[300px] lg:overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div id="expertise-scroll" class="lg:flex-1 lg:min-h-0 lg:overflow-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <div id="expertise-list" class="flex flex-col gap-3 py-1">
                         @foreach($expertises as $idx => $expertise)
-                        <article onclick="openModal('{{ addslashes($expertise->name) }}', '{{ addslashes($expertise->category) }}', '', '{{ $expertise->logo_path ? asset($expertise->logo_path) : '' }}', '{{ addslashes($expertise->description) }}')" class="flex items-center gap-4 border-2 border-black dark:border-white p-3 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition group/item cursor-pointer h-[60px] shrink-0">
+                        <article class="js-open-modal flex items-center gap-4 border-2 border-black dark:border-white p-3 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition group/item cursor-pointer h-[60px] shrink-0" data-title="{{ $expertise->name }}" data-subtitle="{{ $expertise->category }}" data-desc="" data-img="{{ $expertise->logo_path ? image_url($expertise->logo_path) : '' }}" data-content="{{ $expertise->description }}">
                             <div class="flex flex-col items-center justify-center border-r-2 border-black dark:border-white pr-4 group-hover/item:border-white dark:group-hover/item:border-black shrink-0 h-full">
                                 <span class="text-2xl font-black leading-none">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
@@ -70,7 +72,7 @@
                                 <p class="text-xs font-medium italic opacity-80 truncate">{{ $expertise->category }}</p>
                             </div>
                             @if($expertise->logo_path)
-                            <img src="{{ asset($expertise->logo_path) }}" alt="{{ $expertise->name }}" class="w-8 h-8 object-contain grayscale group-hover/item:grayscale-0 transition duration-300 shrink-0" onerror="this.style.display='none';" />
+                            <img src="{{ image_url($expertise->logo_path) }}" alt="{{ $expertise->name }}" class="w-8 h-8 object-contain grayscale group-hover/item:grayscale-0 transition duration-300 shrink-0" onerror="this.style.display='none';" />
                             @endif
                         </article>
                         @endforeach
@@ -83,21 +85,21 @@
         <div class="hidden lg:block lg:col-span-6 relative lg:border-x-0 border-black dark:border-white lg:py-0 h-full">
             <figure class="group absolute inset-0 overflow-hidden lg:border-y-0 lg:border-x-2 border-2 border-black dark:border-white w-full h-full">
                 @if($isMainVideo)
-                    <video src="{{ asset($mainMedia) }}" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe"></video>
+                    <video src="{{ image_url($mainMedia) }}" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe"></video>
                 @else
-                    <img src="{{ asset($mainMedia) }}" alt="{{ $profile->name }}" class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe" onerror="this.onerror=null; this.src='{{ asset('assets/img/profile.jpg') }}';" />
+                    <img src="{{ image_url($mainMedia) }}" alt="{{ $profile->name }}" @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="(min-width:1024px) 50vw, 100vw" @endif @if($heroW) width="{{ $heroW }}" height="{{ $heroH }}" @endif loading="eager" decoding="async" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700 animate-breathe" onerror="this.onerror=null; this.src='{{ asset('assets/img/profile.webp') }}';" />
                 @endif
                 <div class="absolute bottom-0 left-0 bg-black text-white dark:bg-white dark:text-black p-3 m-4 border border-white/20 dark:border-black/20 backdrop-blur-md z-10">
-                    <h3 class="text-lg font-black uppercase tracking-tighter">{{ $profile->media_title }}</h3>
-                    <p class="text-xs font-medium opacity-80 uppercase tracking-widest mt-1">{{ $profile->media_subtitle }}</p>
+                    <h3 class="text-lg font-black uppercase tracking-tighter">{{ $profile->name }}</h3>
+                    <p class="text-xs font-medium opacity-80 uppercase tracking-widest mt-1">{{ $profile->title }} · Since {{ $profile->start_year }}</p>
                 </div>
             </figure>
         </div>
 
         <!-- RIGHT COLUMN: Experience & Latest Work (3/12 on desktop) -->
-        <div class="lg:col-span-3 lg:pl-6 flex flex-col gap-4 lg:py-6">
+        <div class="lg:col-span-3 lg:pl-6 flex flex-col gap-4 lg:py-6 lg:min-h-0 lg:overflow-hidden">
             <!-- Work Experience -->
-            <section>
+            <section class="lg:shrink-0">
                 <h2 class="text-2xl font-black uppercase border-b-2 border-black dark:border-white pb-1 mb-3">Experience</h2>
                 <div id="experience-scroll" class="lg:max-h-[300px] lg:overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <div id="experience-list" class="flex flex-col gap-3 py-1">
@@ -109,10 +111,10 @@
                             $logoBorder = $isP ? 'border-white dark:border-black' : 'border-black dark:border-white';
                             $logoFilter = $isP ? '' : 'grayscale group-hover/item:grayscale-0';
                         @endphp
-                        <article style="--theme: {{ $experience->theme_color ?? '#ffa812' }};" onclick="openModal('{{ addslashes($experience->company) }}', '{{ addslashes($experience->year_range) }}', '{{ addslashes($experience->role) }}', '{{ $experience->logo_path ? asset($experience->logo_path) : '' }}', '{{ addslashes($experience->description) }}')" class="flex items-center gap-4 border-2 {{ $bgClass }} {{ $borderClass }} p-3 transition-colors duration-300 group/item cursor-pointer hover:!border-[color:var(--theme)]">
+                        <article style="--theme: {{ $experience->theme_color ?? '#ffa812' }};" class="js-open-modal flex items-center gap-4 border-2 {{ $bgClass }} {{ $borderClass }} p-3 transition-colors duration-300 group/item cursor-pointer hover:!border-[color:var(--theme)]" data-title="{{ $experience->company }}" data-subtitle="{{ $experience->year_range }}" data-desc="{{ $experience->role }}" data-img="{{ $experience->logo_path ? image_url($experience->logo_path) : '' }}" data-content="{{ $experience->description }}">
                             <div class="border-r-2 {{ $logoBorder }} pr-4 shrink-0 flex items-center justify-center transition-colors duration-300 group-hover/item:!border-[color:var(--theme)] w-12 h-10">
                                 @if($experience->logo_path)
-                                    <img src="{{ asset($experience->logo_path) }}" alt="{{ $experience->company }}" class="w-10 h-10 object-contain transition duration-300 {{ $logoFilter }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                    <img src="{{ image_url($experience->logo_path) }}" alt="{{ $experience->company }}" class="w-10 h-10 object-contain transition duration-300 {{ $logoFilter }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                                     <div class="w-10 h-10 bg-gray-200 text-black border border-black items-center justify-center text-xs font-black uppercase hidden">
                                         {{ substr($experience->company, 0, 2) }}
                                     </div>
@@ -135,7 +137,7 @@
 
             <!-- Certificates Snippets -->
             <!-- Certificates Snippets -->
-            <section>
+            <section class="lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
                 <div class="flex items-center justify-between border-b-2 border-black dark:border-white pb-1 mb-3">
                     <h2 class="text-2xl font-black uppercase">Certificates</h2>
                     <a href="{{ route('certificates.index') }}" class="group/link flex items-center justify-center p-1">
@@ -144,7 +146,7 @@
                         </svg>
                     </a>
                 </div>
-                <div id="certificates-scroll" class="lg:max-h-[210px] lg:overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div id="certificates-scroll" class="lg:flex-1 lg:min-h-0 lg:overflow-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <div id="certificates-list" class="flex flex-col gap-3 py-1">
                         @foreach($certificates as $idx => $cert)
                         <article class="border-2 border-black dark:border-white bg-transparent p-3 transition-colors duration-300 lg:h-[95px] flex-col justify-center shrink-0 {{ $idx >= 5 ? 'hidden lg:flex' : 'flex' }}">
@@ -170,9 +172,49 @@
         </div>
 
     </main>
-    
+
+    {{-- Stats --}}
+    <section class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4" data-reveal>
+        <div class="border-2 border-black dark:border-white p-6 text-center">
+            <p class="text-5xl md:text-6xl font-black tracking-tighter leading-none" data-count-to="{{ $stats['years'] }}" data-suffix="+">{{ $stats['years'] }}+</p>
+            <p class="mt-2 text-[10px] md:text-xs font-black uppercase tracking-widest opacity-60">Years Experience</p>
+        </div>
+        <div class="border-2 border-black dark:border-white p-6 text-center">
+            <p class="text-5xl md:text-6xl font-black tracking-tighter leading-none" data-count-to="{{ $stats['projects'] }}">0</p>
+            <p class="mt-2 text-[10px] md:text-xs font-black uppercase tracking-widest opacity-60">Projects</p>
+        </div>
+        <div class="border-2 border-black dark:border-white p-6 text-center">
+            <p class="text-5xl md:text-6xl font-black tracking-tighter leading-none" data-count-to="{{ $stats['certificates'] }}">0</p>
+            <p class="mt-2 text-[10px] md:text-xs font-black uppercase tracking-widest opacity-60">Certificates</p>
+        </div>
+        <div class="border-2 border-black dark:border-white p-6 text-center">
+            <p class="text-5xl md:text-6xl font-black tracking-tighter leading-none" data-count-to="{{ $stats['expertises'] }}">0</p>
+            <p class="mt-2 text-[10px] md:text-xs font-black uppercase tracking-widest opacity-60">Skills</p>
+        </div>
+    </section>
+
+    {{-- Services / What I Do --}}
+    @if($services->count())
+    <section id="services" class="mt-10">
+        <div class="flex flex-col md:flex-row justify-between md:items-end border-b-2 border-black dark:border-white pb-3 mb-6 gap-4">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none">What I Do</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($services as $service)
+            <article class="group border-2 border-black dark:border-white p-6 relative hover:-translate-y-2 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)] transition bg-transparent">
+                @if($service->svg_icon)
+                <div class="mb-4 h-10 w-10 [&>svg]:w-full [&>svg]:h-full text-[#FEA201]">{!! $service->svg_icon !!}</div>
+                @endif
+                <h3 class="text-xl font-black uppercase tracking-tighter mb-3">{{ $service->title }}</h3>
+                <p class="text-sm font-medium opacity-80 leading-relaxed">{{ $service->description }}</p>
+            </article>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
     <!-- Footer / Extra Portfolios -->
-    <section class="mt-10">
+    <section id="portfolio" class="mt-10">
         <div class="flex flex-col md:flex-row justify-between md:items-end border-b-2 border-black dark:border-white pb-3 mb-6 gap-4">
             <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none">Index of Work</h2>
             <a href="{{ route('portfolio.index') }}" class="text-sm font-black uppercase border-2 border-black dark:border-white px-4 py-2 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition">View Directory &rarr;</a>
@@ -182,7 +224,8 @@
             @foreach($latestWorks as $work)
             <article class="group flex flex-col gap-4">
                 <a href="{{ route('portfolio.show', $work->id) }}" class="block overflow-hidden border-2 border-black dark:border-white aspect-[16/10] relative">
-                    <img src="{{ asset($work->image_path) }}" alt="{{ $work->title }}" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" />
+                    @php [$pw, $ph] = image_dims($work->image_path); @endphp
+                    <img src="{{ image_url($work->image_path) }}" alt="{{ $work->title }}" @if($pw) width="{{ $pw }}" height="{{ $ph }}" @endif loading="lazy" decoding="async" class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition duration-700" />
                 </a>
                 <div>
                     <div class="flex gap-2 mb-2">
@@ -198,7 +241,42 @@
         </div>
     </section>
 
-</div>
+    {{-- Testimonials --}}
+    @if($testimonials->count())
+    <section id="testimonials" class="mt-10 mb-10">
+        <div class="flex flex-col md:flex-row justify-between md:items-end border-b-2 border-black dark:border-white pb-3 mb-6 gap-4">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none">Testimonials</h2>
+        </div>
+        <div class="swiper testimonials-swiper">
+            <div class="swiper-wrapper">
+                @foreach($testimonials as $t)
+                <div class="swiper-slide h-auto">
+                    <article class="border-2 border-black dark:border-white p-6 flex flex-col justify-between h-full">
+                        <div>
+                            <div class="mb-4 text-[#FEA201] tracking-widest">{{ str_repeat('★', $t->rating) }}</div>
+                            <p class="font-medium leading-relaxed opacity-90 italic">&ldquo;{{ $t->quote }}&rdquo;</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t-2 border-black dark:border-white flex items-center gap-3">
+                            @if($t->avatar_path)
+                            <img src="{{ image_url($t->avatar_path) }}" alt="{{ $t->name }}" class="w-10 h-10 object-cover border-2 border-black dark:border-white">
+                            @else
+                            <div class="w-10 h-10 border-2 border-black dark:border-white flex items-center justify-center text-xs font-black uppercase">{{ substr($t->name, 0, 2) }}</div>
+                            @endif
+                            <div>
+                                <p class="font-black uppercase tracking-wider text-sm">{{ $t->name }}</p>
+                                <p class="text-xs font-medium opacity-60">{{ $t->role }}</p>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                @endforeach
+            </div>
+            <div class="testimonials-pagination mt-6 flex justify-center"></div>
+        </div>
+    </section>
+    @endif
+
+    </div>
 
 <!-- Info Modal -->
 <div id="info-modal" class="hs-overlay hidden size-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto bg-black/50 backdrop-blur-sm pointer-events-none opacity-0 transition-all duration-300 hs-overlay-open:opacity-100 hs-overlay-open:pointer-events-auto">
@@ -211,7 +289,7 @@
             </button>
         </div>
         <div class="flex items-center gap-6 mb-6">
-            <img id="modal-img" src="" alt="Logo" onerror="this.style.display='none'" class="w-20 h-20 object-contain p-2 border-2 border-black dark:border-white bg-white" />
+            <img id="modal-img" alt="Logo" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.style.display='none'" class="w-20 h-20 object-contain p-2 border-2 border-black dark:border-white bg-white" />
             <div class="flex-1">
                 <p id="modal-subtitle" class="text-sm font-black uppercase tracking-widest opacity-80 mb-1">Subtitle</p>
                 <p id="modal-desc" class="text-sm font-medium italic">Description</p>
@@ -244,7 +322,7 @@
             modalImg.style.display = 'none';
         }
 
-        document.getElementById('modal-content').innerHTML = content; // use innerHTML if content has HTML
+        document.getElementById('modal-content').textContent = content;
         
         const modal = document.getElementById('info-modal');
         const modalDialog = modal.querySelector('.sm\\:max-w-lg');
@@ -284,48 +362,55 @@
         }, 300);
     }
 
-    // Responsive Infinite Scroll — handles desktop↔mobile resize
-    (function() {
-        const scrollers = [
+    // (P0) Auto-scroll removed: lists are static and scrollable.
+    // Open modal via data-* (no inline handlers)
+    document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('.js-open-modal');
+        if (!trigger) return;
+        openModal(
+            trigger.dataset.title || '',
+            trigger.dataset.subtitle || '',
+            trigger.dataset.desc || '',
+            trigger.dataset.img || '',
+            trigger.dataset.content || ''
+        );
+    });
+
+    // Auto-scroll rails (desktop only, honors prefers-reduced-motion)
+    (function () {
+        var scrollers = [
             { scrollId: 'experience-scroll', listId: 'experience-list' },
             { scrollId: 'expertise-scroll', listId: 'expertise-list' },
-            { scrollId: 'certificates-scroll', listId: 'certificates-list' },
+            { scrollId: 'certificates-scroll', listId: 'certificates-list' }
         ];
-
-        // Store state for each scroller
-        scrollers.forEach(s => {
-            s.originalHTML = null;
-            s.interval = null;
-            s.active = false;
-        });
+        scrollers.forEach(function (s) { s.originalHTML = null; s.interval = null; s.active = false; });
 
         function activate(s) {
-            const scrollEl = document.getElementById(s.scrollId);
-            const listEl = document.getElementById(s.listId);
+            var scrollEl = document.getElementById(s.scrollId);
+            var listEl = document.getElementById(s.listId);
             if (!scrollEl || !listEl || s.active) return;
-
-            // Save original content before duplicating
             if (!s.originalHTML) s.originalHTML = listEl.innerHTML;
-
-            // Duplicate for seamless loop
-            listEl.innerHTML = s.originalHTML + s.originalHTML;
+            if (listEl.scrollHeight <= scrollEl.clientHeight + 4) { s.active = true; return; }
+            listEl.innerHTML = s.originalHTML;
+            var cloneWrap = document.createElement('div');
+            cloneWrap.innerHTML = s.originalHTML;
+            while (cloneWrap.firstElementChild) {
+                var cloned = cloneWrap.firstElementChild;
+                cloned.setAttribute('aria-hidden', 'true');
+                cloned.setAttribute('inert', '');
+                listEl.appendChild(cloned);
+            }
             scrollEl.scrollTop = 0;
             s.active = true;
-
             function start() {
-                s.interval = setInterval(() => {
+                if (s.interval) return;
+                s.interval = setInterval(function () {
                     scrollEl.scrollTop += 1;
-                    if (scrollEl.scrollTop >= listEl.scrollHeight / 2) {
-                        scrollEl.scrollTop = 0;
-                    }
+                    if (scrollEl.scrollTop >= listEl.scrollHeight / 2) scrollEl.scrollTop = 0;
                 }, 40);
             }
-            function stop() { clearInterval(s.interval); }
-
-            scrollEl.removeEventListener('mouseenter', s._stop);
-            scrollEl.removeEventListener('mouseleave', s._start);
-            s._start = start;
-            s._stop = stop;
+            function stop() { clearInterval(s.interval); s.interval = null; }
+            s._start = start; s._stop = stop;
             scrollEl.addEventListener('mouseenter', stop);
             scrollEl.addEventListener('mouseleave', start);
             start();
@@ -333,36 +418,27 @@
 
         function deactivate(s) {
             if (!s.active) return;
-            const scrollEl = document.getElementById(s.scrollId);
-            const listEl = document.getElementById(s.listId);
-
-            clearInterval(s.interval);
+            var scrollEl = document.getElementById(s.scrollId);
+            var listEl = document.getElementById(s.listId);
+            clearInterval(s.interval); s.interval = null;
             if (scrollEl) {
                 scrollEl.removeEventListener('mouseenter', s._stop);
                 scrollEl.removeEventListener('mouseleave', s._start);
                 scrollEl.scrollTop = 0;
             }
-            // Restore original (non-duplicated) content
             if (listEl && s.originalHTML) listEl.innerHTML = s.originalHTML;
             s.active = false;
         }
 
+        var resizeTimer;
         function handleResize() {
-            const isDesktop = window.innerWidth >= 1024;
-            scrollers.forEach(s => {
-                if (isDesktop) activate(s);
-                else deactivate(s);
-            });
+            var isDesktop = window.innerWidth >= 1024;
+            scrollers.forEach(function (s) { if (isDesktop) activate(s); else deactivate(s); });
         }
-
-        // Debounced resize listener
-        let resizeTimer;
-        window.addEventListener('resize', () => {
+        window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(handleResize, 150);
         });
-
-        // Initial run
         handleResize();
     })();
 </script>

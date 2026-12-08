@@ -6,38 +6,61 @@
     }
 </style>
 
-<footer class="ft-font mt-24 border-t border-[#E4E4E4] text-[#141414] dark:border-[#2A2A2A] dark:text-[#F5F5F5]">
-    <div class="max-w-[1200px] mx-auto px-6 pt-12">
-        {{-- Top: brand + columns --}}
-        <div class="flex flex-col gap-12 md:flex-row md:justify-between md:gap-12">
-            <a href="{{ route('home') }}" class="text-lg font-bold leading-none tracking-tight">svei<span class="text-[#FEA201]">.</span></a>
+<footer class="ft-font mt-24 border-t-2 border-[#141414] text-[#141414] dark:border-[#F5F5F5] dark:text-[#F5F5F5]">
+    <div class="max-w-[1200px] mx-auto px-6">
 
-            <div class="flex gap-16">
-                <div>
-                    <h2 class="mb-5 text-[12px] font-medium uppercase tracking-[0.08em] text-[#5C5C5C] dark:text-[#A8A8A8]">menu</h2>
-                    <ul class="flex flex-col gap-3">
-                        <li><a href="{{ route('home') }}" class="text-[13px] hover:opacity-60 {{ request()->routeIs('home') ? 'opacity-60' : '' }}">home</a></li>
-                        <li><a href="{{ route('portfolio.index') }}" class="text-[13px] hover:opacity-60 {{ request()->routeIs('portfolio.*') ? 'opacity-60' : '' }}">portfolio</a></li>
-                        <li><a href="{{ route('certificates.index') }}" class="text-[13px] hover:opacity-60 {{ request()->routeIs('certificates.*') ? 'opacity-60' : '' }}">certificates</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h2 class="mb-5 text-[12px] font-medium uppercase tracking-[0.08em] text-[#5C5C5C] dark:text-[#A8A8A8]">connect</h2>
-                    <ul class="flex flex-col gap-3">
-                        @forelse($socialLinks as $link)
-                            <li><a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer" class="text-[13px] hover:opacity-60">{{ $link->platform }}</a></li>
-                        @empty
-                            <li class="text-[13px] opacity-50">—</li>
-                        @endforelse
-                    </ul>
-                </div>
+        {{-- Big CTA --}}
+        <div id="contact" class="py-12 md:py-16 border-b border-[#E4E4E4] dark:border-[#2A2A2A]">
+            <p class="mb-4 text-[12px] uppercase tracking-[0.22em] text-[#5C5C5C] dark:text-[#A8A8A8]">Have a project in mind?</p>
+            <a href="mailto:msafei.ti@gmail.com" class="cta-pixel group inline-flex items-center gap-4 md:gap-6 font-bold uppercase leading-none tracking-tight hover:text-[#FEA201] transition-colors">
+                <span class="cta-pixel-wrap relative inline-block">
+                    <span class="cta-pixel-text block text-[13vw] sm:text-[clamp(2.5rem,9vw,7rem)]">Let's Talk</span>
+                    <canvas class="cta-pixel-canvas pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+                </span>
+                <span class="cta-pixel-box relative flex h-12 w-12 md:h-20 md:w-20 shrink-0 items-center justify-center overflow-hidden border-2 border-current transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">
+                    <canvas class="cta-box-canvas pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="relative z-10 h-6 w-6 md:h-9 md:w-9 group-hover:text-white transition-colors"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                </span>
+            </a>
+        </div>
+
+        {{-- Brand + columns --}}
+        <div class="grid grid-cols-1 gap-10 py-12 md:grid-cols-12">
+            <div class="md:col-span-6">
+                <a href="{{ route('home') }}" class="text-2xl font-bold leading-none tracking-tight">svei<span class="text-[#FEA201]">.</span></a>
+                <p class="mt-5 max-w-xs text-[13px] leading-relaxed text-[#6E6E6E] dark:text-[#8A8A8A]">
+                    Full Stack Developer &amp; UI/UX Designer building design-driven, human-centered web products.
+                </p>
+                <a href="mailto:msafei.ti@gmail.com" class="mt-6 inline-block text-[13px] border-b border-current pb-0.5 hover:text-[#FEA201] transition-colors">msafei.ti@gmail.com</a>
+            </div>
+
+            <div class="md:col-span-3 md:col-start-8">
+                <h2 class="mb-5 text-[12px] font-medium uppercase tracking-[0.12em] text-[#5C5C5C] dark:text-[#A8A8A8]">menu</h2>
+                <ul class="flex flex-col gap-3">
+                    <li><a href="{{ route('home') }}" class="text-[13px] hover:text-[#FEA201] transition-colors {{ request()->routeIs('home') ? 'text-[#FEA201]' : '' }}">home</a></li>
+                    <li><a href="{{ route('portfolio.index') }}" class="text-[13px] hover:text-[#FEA201] transition-colors {{ request()->routeIs('portfolio.*') ? 'text-[#FEA201]' : '' }}">portfolio</a></li>
+                    <li><a href="{{ route('about') }}" class="text-[13px] hover:text-[#FEA201] transition-colors {{ request()->routeIs('about') ? 'text-[#FEA201]' : '' }}">about</a></li>
+                    <li><a href="{{ route('certificates.index') }}" class="text-[13px] hover:text-[#FEA201] transition-colors {{ request()->routeIs('certificates.*') ? 'text-[#FEA201]' : '' }}">certificates</a></li>
+                </ul>
+            </div>
+
+            <div class="md:col-span-2">
+                <h2 class="mb-5 text-[12px] font-medium uppercase tracking-[0.12em] text-[#5C5C5C] dark:text-[#A8A8A8]">connect</h2>
+                <ul class="flex flex-col gap-3">
+                    @forelse($socialLinks as $link)
+                        <li><a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer" class="text-[13px] hover:text-[#FEA201] transition-colors">{{ $link->platform }}</a></li>
+                    @empty
+                        <li class="text-[13px] opacity-50">—</li>
+                    @endforelse
+                </ul>
             </div>
         </div>
 
         {{-- Bottom bar --}}
-        <div class="mt-14 flex flex-col items-start justify-between gap-3 pb-10 sm:flex-row sm:items-center">
+        <div class="flex flex-col items-start justify-between gap-3 border-t border-[#E4E4E4] py-6 sm:flex-row sm:items-center dark:border-[#2A2A2A]">
             <p class="text-[13px] text-[#6E6E6E] dark:text-[#8A8A8A]">© {{ date('Y') }} Muhamad Safei</p>
             <span class="footer-coords text-[13px] text-[#6E6E6E] dark:text-[#8A8A8A]">&nbsp;</span>
+            <a href="#home" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="text-[13px] text-[#6E6E6E] dark:text-[#8A8A8A] hover:text-[#FEA201] transition-colors">back to top &uarr;</a>
         </div>
     </div>
 

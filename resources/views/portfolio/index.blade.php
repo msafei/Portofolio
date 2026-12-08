@@ -13,12 +13,30 @@
         </p>
     </div>
 
+    @php
+        $cats = $projects->pluck('category')->unique()->values();
+    @endphp
+
+    <!-- Filter toolbar -->
+    <div class="mb-6 flex flex-col md:flex-row gap-3 md:items-center md:justify-between" data-reveal>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" data-filter-cat="all" class="pf-chip active">All</button>
+            @foreach($cats as $cat)
+            <button type="button" data-filter-cat="{{ strtolower($cat) }}" class="pf-chip">{{ $cat }}</button>
+            @endforeach
+        </div>
+        <input id="project-search" type="search" placeholder="Search projects..." class="w-full md:w-72 border-2 border-black dark:border-white bg-transparent px-4 py-2 text-sm font-bold uppercase tracking-widest focus:outline-none focus:border-primary" />
+    </div>
+
     <!-- Portfolio Grid (3 Columns) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+    <div id="portfolio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         @foreach($projects as $project)
-        <div class="group relative overflow-hidden border-2 border-black dark:border-white h-full flex flex-col">
+        <div class="project-card group relative overflow-hidden border-2 border-black dark:border-white h-full flex flex-col"
+             data-title="{{ strtolower($project->title) }}"
+             data-category="{{ strtolower($project->category) }}"
+             data-tags="{{ strtolower($project->tags) }}">
             <div class="relative aspect-[4/3] overflow-hidden border-b-2 border-black dark:border-white">
-                <img src="{{ asset($project->image_path) }}" alt="{{ $project->title }}" class="h-full w-full object-cover grayscale group-hover:grayscale-0 transition duration-700" />
+                <img src="{{ image_url($project->image_path) }}" alt="{{ $project->title }}" class="h-full w-full object-cover grayscale group-hover:grayscale-0 transition duration-700" />
                 <a href="{{ route('portfolio.show', $project->id) }}" class="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-content-center bg-black text-white dark:bg-white dark:text-black transition lg:invisible lg:-translate-y-[40%] lg:opacity-0 lg:group-hover:visible lg:group-hover:-translate-y-1/2 lg:group-hover:opacity-100 rounded-full hover:scale-110">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-8 w-8">
                         <path d="M5 15L15 5M15 5H6M15 5V14" />
@@ -40,8 +58,10 @@
         @endforeach
     </div>
 
+    <p id="project-empty" class="hidden text-center font-black uppercase tracking-widest opacity-60 mt-10">No projects match your filter.</p>
+
     <!-- Pagination -->
-    <div class="mt-12 flex justify-center">
+    <div id="project-pagination" class="mt-12 flex justify-center">
         {{ $projects->links('pagination::tailwind') }}
     </div>
 

@@ -1,4 +1,5 @@
 @props(['socialLinks'])
+@php $hasTestimonials = \App\Models\Testimonial::exists(); @endphp
 
 <!-- Header (Desktop) -->
 <header class="sticky top-0 z-50 bg-[#F8F8F5] dark:bg-[#0A0A0A] border-b-2 border-black dark:border-white hidden lg:block">
@@ -12,19 +13,15 @@
         </a>
 
         <!-- Navigation menu -->
-        <ul class="flex-1 flex items-center justify-center gap-6 font-bold uppercase tracking-widest text-[11px]">
-            <li>
-                <a href="{{ route('home') }}" class="hover:underline underline-offset-4 decoration-2 {{ request()->routeIs('home') ? 'underline' : '' }}">Home</a>
-            </li>
-            <li>
-                <a href="{{ route('portfolio.index') }}" class="hover:underline underline-offset-4 decoration-2 {{ request()->routeIs('portfolio.*') ? 'underline' : '' }}">Portfolio</a>
-            </li>
-            <li>
-                <a href="#" class="hover:underline underline-offset-4 decoration-2">About</a>
-            </li>
-            <li>
-                <a href="#" class="hover:underline underline-offset-4 decoration-2">Contact</a>
-            </li>
+        <ul class="flex-1 flex items-center justify-center gap-5 font-bold uppercase tracking-widest text-[11px]">
+            <li><a href="{{ route('home') }}#home" class="hover:underline underline-offset-4 decoration-2">Home</a></li>
+            <li><a href="{{ route('about') }}" class="hover:underline underline-offset-4 decoration-2">About</a></li>
+            <li><a href="{{ route('home') }}#services" class="hover:underline underline-offset-4 decoration-2">Services</a></li>
+            <li><a href="{{ route('home') }}#portfolio" class="hover:underline underline-offset-4 decoration-2">Portfolio</a></li>
+            @if($hasTestimonials)
+            <li><a href="{{ route('home') }}#testimonials" class="hover:underline underline-offset-4 decoration-2">Testimonials</a></li>
+            @endif
+            <li><a href="{{ route('home') }}#contact" class="hover:underline underline-offset-4 decoration-2">Contact</a></li>
         </ul>
 
         <!-- Right Actions -->
@@ -48,7 +45,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20" class="h-4 w-4"><path d="M10 15.833a.833.833 0 0 1 .828.736l.005.098v.833a.833.833 0 0 1-1.66.097l-.006-.097v-.833a.833.833 0 0 1 .833-.834Zm5.26-1.741.08.069.582.583a.833.833 0 0 1-1.1 1.248l-.078-.07-.583-.583a.833.833 0 0 1 1.015-1.306l.085.059Zm-9.42.068a.833.833 0 0 1 .068 1.1l-.069.08-.583.582a.833.833 0 0 1-1.248-1.1l.07-.078.583-.583a.833.833 0 0 1 1.178 0ZM3.333 9.167a.833.833 0 0 1 .098 1.66l-.098.006H2.5a.833.833 0 0 1-.098-1.66l.098-.006h.833Zm14.167 0a.833.833 0 0 1 .098 1.66l-.098.006h-.833a.833.833 0 0 1-.098-1.66l.098-.006h.833ZM5.178 4.008l.078.07.583.583a.833.833 0 0 1-1.1 1.247l-.078-.069-.583-.583A.833.833 0 0 1 5.092 3.95l.086.058Zm10.744.069a.833.833 0 0 1 .07 1.1l-.07.079-.583.583a.833.833 0 0 1-1.247-1.1l.069-.078.583-.584a.833.833 0 0 1 1.178 0ZM10 1.667a.833.833 0 0 1 .828.736l.005.097v.833a.833.833 0 0 1-1.66.098l-.006-.098V2.5A.833.833 0 0 1 10 1.667Zm0 4.166a4.167 4.167 0 1 1-4.163 4.348L5.833 10l.004-.18A4.167 4.167 0 0 1 10 5.832Z" /></svg>
             </button>
 
-            <a href="#" class="bg-black text-white dark:bg-white dark:text-black px-4 py-1.5 text-xs font-black uppercase tracking-widest hover:invert transition">Let's Talk</a>
+            <a href="mailto:msafei.ti@gmail.com" class="bg-black text-white dark:bg-white dark:text-black px-4 py-1.5 text-xs font-black uppercase tracking-widest hover:invert transition">Let's Talk</a>
         </div>
     </div>
 </header>
@@ -79,19 +76,29 @@
         </div>
         
         <nav class="flex flex-col gap-6 text-xl font-black tracking-widest uppercase">
-            <a href="{{ route('home') }}" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group {{ request()->routeIs('home') ? 'opacity-50 pointer-events-none' : '' }}">
+            <a href="{{ route('home') }}#home" onclick="window.HSOverlay&&HSOverlay.close(document.getElementById('mobile-sidebar'))" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
                 <span>Home</span>
                 <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
             </a>
-            <a href="{{ route('portfolio.index') }}" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group {{ request()->routeIs('portfolio.*') ? 'opacity-50 pointer-events-none' : '' }}">
-                <span>Portfolio</span>
-                <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-            </a>
-            <a href="#" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
+            <a href="{{ route('about') }}" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
                 <span>About</span>
                 <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
             </a>
-            <a href="#" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
+            <a href="{{ route('home') }}#services" onclick="window.HSOverlay&&HSOverlay.close(document.getElementById('mobile-sidebar'))" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
+                <span>Services</span>
+                <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a href="{{ route('home') }}#portfolio" onclick="window.HSOverlay&&HSOverlay.close(document.getElementById('mobile-sidebar'))" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
+                <span>Portfolio</span>
+                <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            @if($hasTestimonials)
+            <a href="{{ route('home') }}#testimonials" onclick="window.HSOverlay&&HSOverlay.close(document.getElementById('mobile-sidebar'))" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
+                <span>Testimonials</span>
+                <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            @endif
+            <a href="{{ route('home') }}#contact" onclick="window.HSOverlay&&HSOverlay.close(document.getElementById('mobile-sidebar'))" class="border-b-2 border-black dark:border-white pb-4 flex items-center justify-between group">
                 <span>Contact</span>
                 <svg class="w-7 h-7 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
             </a>

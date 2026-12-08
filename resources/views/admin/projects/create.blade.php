@@ -31,6 +31,18 @@
         </div>
 
         <div>
+            <label class="block text-sm font-black uppercase tracking-widest mb-2">Live URL (optional)</label>
+            <input type="url" name="url" value="{{ old('url') }}" placeholder="https://…" class="w-full border-2 border-black p-3 focus:ring-0 focus:outline-none focus:border-primary transition">
+            @error('url') <span class="text-red-500 text-xs font-bold">{{ $message }}</span> @enderror
+        </div>
+
+        <div>
+            <label class="block text-sm font-black uppercase tracking-widest mb-2">GitHub URL (optional)</label>
+            <input type="url" name="github_url" value="{{ old('github_url') }}" placeholder="https://github.com/…" class="w-full border-2 border-black p-3 focus:ring-0 focus:outline-none focus:border-primary transition">
+            @error('github_url') <span class="text-red-500 text-xs font-bold">{{ $message }}</span> @enderror
+        </div>
+
+        <div>
             <label class="block text-sm font-black uppercase tracking-widest mb-2">Cover Image (Required)</label>
             <input type="file" name="image_file" accept="image/*" class="w-full border-2 border-black p-2 focus:ring-0 focus:outline-none focus:border-primary transition" required>
             @error('image_file') <span class="text-red-500 text-xs font-bold">{{ $message }}</span> @enderror

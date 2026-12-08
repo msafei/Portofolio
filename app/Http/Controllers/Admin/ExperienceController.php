@@ -38,7 +38,7 @@ class ExperienceController extends Controller
         $validated['is_present'] = $request->has('is_present');
 
         if ($request->hasFile('logo_file')) {
-            $path = $request->file('logo_file')->store('experiences', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('logo_file'), 'experiences');
             $validated['logo_path'] = 'storage/' . $path;
         }
 
@@ -72,7 +72,7 @@ class ExperienceController extends Controller
             if ($experience->logo_path && !str_starts_with($experience->logo_path, 'assets/')) {
                 Storage::disk('public')->delete(str_replace('storage/', '', $experience->logo_path));
             }
-            $path = $request->file('logo_file')->store('experiences', 'public');
+            $path = \App\Support\WebpUpload::store($request->file('logo_file'), 'experiences');
             $validated['logo_path'] = 'storage/' . $path;
         }
 
