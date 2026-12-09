@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Experiences\Schemas;
 
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -16,10 +17,25 @@ class ExperienceForm
             ->components([
                 TextInput::make('company')
                     ->required(),
-                TextInput::make('year_range')
-                    ->required(),
-                TextInput::make('role')
-                    ->required(),
+                // 2026.12.09 banyak posisi per perusahaan (JSON) by msafei
+                Repeater::make('positions')
+                    ->label('Positions')
+                    ->schema([
+                        TextInput::make('role')
+                            ->required()
+                            ->columnSpanFull(),
+                        TextInput::make('year_range')
+                            ->required(),
+                        TextInput::make('location'),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(1)
+                    ->minItems(1)
+                    ->reorderable()
+                    ->collapsible()
+                    ->itemLabel(fn (array $state): ?string => $state['role'] ?? null)
+                    ->columnSpanFull()
+                    ->helperText('Drag untuk mengubah urutan; posisi teratas tampil lebih dulu.'),
                 FileUpload::make('logo_path')
                     ->label('Logo')
                     ->disk('public')

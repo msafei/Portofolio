@@ -18,10 +18,15 @@ class ExperiencesTable
             ->columns([
                 TextColumn::make('company')
                     ->searchable(),
-                TextColumn::make('year_range')
-                    ->searchable(),
-                TextColumn::make('role')
-                    ->searchable(),
+                // 2026.12.09 tampilkan jumlah & jabatan utama by msafei
+                TextColumn::make('position_count')
+                    ->label('Positions')
+                    ->getStateUsing(fn ($record) => $record->position_count)
+                    ->badge(),
+                TextColumn::make('primary_role')
+                    ->label('Primary role')
+                    ->getStateUsing(fn ($record) => $record->primary_role)
+                    ->limit(45),
                 ImageColumn::make('logo_path')
                     ->disk('public')
                     ->getStateUsing(fn ($record) => $record->logo_path ? (str_starts_with($record->logo_path, 'storage/') ? substr($record->logo_path, 8) : $record->logo_path) : null)

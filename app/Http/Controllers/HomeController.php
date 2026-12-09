@@ -20,10 +20,8 @@ class HomeController extends Controller
     public function index()
     {
         $profile = Profile::first();
-        $experiences = Experience::all()->sortByDesc(function ($exp) {
-            $parts = explode(' - ', $exp->year_range);
-            return strtotime($parts[0] ?? '0');
-        })->values();
+        // 2026.12.09 urutkan perusahaan via sort_order (multi-posisi) by msafei
+        $experiences = Experience::orderBy('sort_order')->orderBy('id')->get();
         $expertises = Expertise::orderBy('sort_order')->get();
         $latestWorks = Project::orderBy('sort_order')->take(2)->get();
         $certificates = Certificate::orderBy('id', 'asc')->get();

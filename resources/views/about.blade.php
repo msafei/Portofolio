@@ -69,17 +69,35 @@
     </section>
     @endif
 
-    {{-- Experience summary --}}
+    {{-- 2026.12.09 experience multi-posisi ala LinkedIn by msafei --}}
     @if($experiences->count())
     <section class="mb-16">
         <h2 class="text-2xl md:text-3xl font-black uppercase tracking-tighter mb-6 border-b-2 border-black dark:border-white pb-3">Experience</h2>
         <div class="flex flex-col">
             @foreach($experiences as $experience)
-            <article class="flex items-start gap-5 py-5 border-b border-black/15 dark:border-white/15 last:border-b-0">
-                <div class="shrink-0 w-24 text-xs font-black uppercase tracking-widest opacity-60 pt-1">{{ $experience->year_range }}</div>
-                <div class="min-w-0">
-                    <h3 class="font-black uppercase tracking-tight">{{ $experience->company }}</h3>
-                    <p class="text-sm font-medium opacity-70">{{ $experience->role }}</p>
+            <article class="flex items-start gap-4 py-6 border-b border-black/15 dark:border-white/15 last:border-b-0">
+                <div class="shrink-0">
+                    @if($experience->logo_path)
+                        <img src="{{ image_url($experience->logo_path) }}" alt="{{ $experience->company }}" class="w-12 h-12 object-contain border-2 border-black dark:border-white bg-white p-1" />
+                    @else
+                        <div class="w-12 h-12 border-2 border-black dark:border-white flex items-center justify-center text-xs font-black uppercase">{{ substr($experience->company, 0, 2) }}</div>
+                    @endif
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h3 class="font-black uppercase tracking-tight">{{ $experience->company }}</h3>
+                        <span class="text-xs font-black uppercase tracking-widest opacity-50">{{ $experience->year_only_range }}</span>
+                    </div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 mt-1">{{ $experience->position_count }} {{ $experience->position_count === 1 ? 'position' : 'positions' }}</p>
+                    <div class="mt-4">
+                        @foreach($experience->position_list as $position)
+                        <div class="relative border-l-2 border-black/15 dark:border-white/15 pl-5 pb-4 last:pb-0">
+                            <span class="absolute -left-[5px] top-1.5 h-2 w-2 bg-black dark:bg-white"></span>
+                            <h4 class="text-sm font-black uppercase tracking-tight">{{ $position['role'] }}</h4>
+                            <p class="text-xs font-medium opacity-60">{{ $position['year_range'] }}{{ !empty($position['location']) ? ' · ' . $position['location'] : '' }}</p>
+                        </div>
+                        @endforeach
+                    </div>
                 </div>
             </article>
             @endforeach

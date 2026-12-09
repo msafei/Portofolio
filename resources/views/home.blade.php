@@ -111,7 +111,8 @@
                             $logoBorder = $isP ? 'border-white dark:border-black' : 'border-black dark:border-white';
                             $logoFilter = $isP ? '' : 'grayscale group-hover/item:grayscale-0';
                         @endphp
-                        <article style="--theme: {{ $experience->theme_color ?? '#ffa812' }};" class="js-open-modal flex items-center gap-4 border-2 {{ $bgClass }} {{ $borderClass }} p-3 transition-colors duration-300 group/item cursor-pointer hover:!border-[color:var(--theme)]" data-title="{{ $experience->company }}" data-subtitle="{{ $experience->year_range }}" data-desc="{{ $experience->role }}" data-img="{{ $experience->logo_path ? image_url($experience->logo_path) : '' }}" data-content="{{ $experience->description }}">
+                        {{-- 2026.12.09 card experience multi-posisi by msafei --}}
+                        <article style="--theme: {{ $experience->theme_color ?? '#ffa812' }};" class="js-open-modal flex items-start gap-4 border-2 {{ $bgClass }} {{ $borderClass }} p-3 transition-colors duration-300 group/item cursor-pointer hover:!border-[color:var(--theme)]" data-title="{{ $experience->company }}" data-subtitle="{{ $experience->year_only_range }}" data-desc="{{ $experience->primary_role }}" data-img="{{ $experience->logo_path ? image_url($experience->logo_path) : '' }}" data-content="{{ $experience->description }}" data-positions="{{ json_encode($experience->position_list, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) }}">
                             <div class="border-r-2 {{ $logoBorder }} pr-4 shrink-0 flex items-center justify-center transition-colors duration-300 group-hover/item:!border-[color:var(--theme)] w-12 h-10">
                                 @if($experience->logo_path)
                                     <img src="{{ image_url($experience->logo_path) }}" alt="{{ $experience->company }}" class="w-10 h-10 object-contain transition duration-300 {{ $logoFilter }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
@@ -125,9 +126,10 @@
                                 @endif
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-sm font-black uppercase tracking-widest mb-1 opacity-80">{{ $experience->year_only_range }}</p>
-                                <h3 class="text-base font-black uppercase leading-tight mb-1 truncate" title="{{ $experience->company }}">{{ $experience->company }}</h3>
-                                <p class="text-xs font-medium italic opacity-80 truncate">{{ $experience->role }}</p>
+                                <p class="text-[10px] font-black uppercase tracking-widest mb-1 opacity-60">{{ $experience->year_only_range }}</p>
+                                <h3 class="text-xs font-black uppercase leading-tight mb-1 break-words" title="{{ $experience->company }}">{{ $experience->company }}</h3>
+                                {{-- 2026.12.09 card marquee hanya posisi terakhir by msafei --}}
+                                <p class="text-[10px] font-black uppercase leading-tight break-words" title="{{ $experience->primary_role }}">{{ $experience->primary_role }}</p>
                             </div>
                         </article>
                         @endforeach
@@ -322,6 +324,11 @@
                 Detail content here...
             </p>
         </div>
+        {{-- 2026.12.09 daftar posisi di modal by msafei --}}
+        <div id="modal-positions-wrap" class="hidden border-t-2 border-black dark:border-white pt-4 mt-4">
+            <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-50 mb-3">Positions</p>
+            <div id="modal-positions" class="space-y-3"></div>
+        </div>
      </div>
   </div>
 </div>
@@ -330,7 +337,8 @@
 @push('scripts')
 <script>
     // Modal Logic
-    function openModal(title, subtitle, desc, img, content) {
+    // 2026.12.09 render daftar posisi experience by msafei
+    function openModal(title, subtitle, desc, img, content, positions) {
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-subtitle').textContent = subtitle;
         document.getElementById('modal-desc').textContent = desc;
@@ -345,7 +353,37 @@
         }
 
         document.getElementById('modal-content').textContent = content;
-        
+
+        const positionsWrap = document.getElementById('modal-positions-wrap');
+        const positionsList = document.getElementById('modal-positions');
+        if (positionsList) positionsList.innerHTML = '';
+
+        if (positionsWrap && positionsList && Array.isArray(positions) && positions.length) {
+            positions.forEach(function (position) {
+                var row = document.createElement('div');
+                row.className = 'relative border-l-2 border-black/20 dark:border-white/20 pl-4 pb-3 last:pb-0';
+
+                var dot = document.createElement('span');
+                dot.className = 'absolute -left-[5px] top-1 h-2 w-2 bg-black dark:bg-white';
+                row.appendChild(dot);
+
+                var role = document.createElement('p');
+                role.className = 'text-sm font-black uppercase tracking-tight';
+                role.textContent = position.role || '';
+                row.appendChild(role);
+
+                var meta = document.createElement('p');
+                meta.className = 'text-[11px] font-medium opacity-60';
+                meta.textContent = [position.year_range, position.location].filter(Boolean).join(' · ');
+                row.appendChild(meta);
+
+                positionsList.appendChild(row);
+            });
+            positionsWrap.classList.remove('hidden');
+        } else if (positionsWrap) {
+            positionsWrap.classList.add('hidden');
+        }
+
         const modal = document.getElementById('info-modal');
         const modalDialog = modal.querySelector('.sm\\:max-w-lg');
         
@@ -389,12 +427,21 @@
     document.addEventListener('click', function (e) {
         var trigger = e.target.closest('.js-open-modal');
         if (!trigger) return;
+        // 2026.12.09 kirim daftar posisi dari data-positions by msafei
+        var positions = [];
+        try {
+            positions = JSON.parse(trigger.dataset.positions || '[]');
+        } catch (e) {
+            positions = [];
+        }
+
         openModal(
             trigger.dataset.title || '',
             trigger.dataset.subtitle || '',
             trigger.dataset.desc || '',
             trigger.dataset.img || '',
-            trigger.dataset.content || ''
+            trigger.dataset.content || '',
+            positions
         );
     });
 
@@ -419,7 +466,7 @@
             while (cloneWrap.firstElementChild) {
                 var cloned = cloneWrap.firstElementChild;
                 cloned.setAttribute('aria-hidden', 'true');
-                cloned.setAttribute('inert', '');
+                // 2026.12.09 clone tetap clickable (inert dihapus) by msafei
                 listEl.appendChild(cloned);
             }
             scrollEl.scrollTop = 0;
